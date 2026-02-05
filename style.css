@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
 
+/* ===== RESET ===== */
 * {
     margin: 0;
     padding: 0;
@@ -7,14 +8,16 @@
     font-family: 'Poppins', sans-serif;
 }
 
+/* ===== BODY ===== */
 body {
-    min-height: 100vh;
+    min-height: 100svh;
     background: radial-gradient(circle at top, #1f2b5f, #050b2e);
     display: grid;
     place-items: center;
+    padding: 16px;
 }
 
-/* === 3D CARD === */
+/* ===== CARD ===== */
 .card {
     width: 100%;
     max-width: 420px;
@@ -35,11 +38,18 @@ body {
     transition: transform 0.6s ease;
 }
 
+/* Hover only on desktop */
 .card:hover {
     transform: rotateX(8deg) rotateY(-8deg) scale(1.03);
 }
 
-/* === SEARCH === */
+@media (hover: none) {
+    .card:hover {
+        transform: none;
+    }
+}
+
+/* ===== SEARCH ===== */
 .search {
     display: flex;
     gap: 12px;
@@ -65,6 +75,7 @@ body {
     cursor: pointer;
     box-shadow: 0 10px 25px rgba(0,0,0,0.3);
     transition: transform 0.3s;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .search button:hover {
@@ -75,42 +86,40 @@ body {
     width: 18px;
 }
 
-/* === WEATHER === */
-.weather{
-    display: block;
+/* ===== WEATHER ===== */
+.weather {
     opacity: 0;
     transform: translateY(20px);
     transition: 0.5s ease;
 }
 
-.weather.show{
+.weather.show {
     opacity: 1;
     transform: translateY(0);
 }
 
-
 .weather-icon {
-    width: 160px;
+    width: clamp(120px, 35vw, 160px);
     filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
     animation: float 4s ease-in-out infinite;
 }
 
 @keyframes float {
-    0%,100% { transform: translateY(0); }
+    0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-12px); }
 }
 
 .temp {
-    font-size: 72px;
+    font-size: clamp(48px, 10vw, 72px);
     font-weight: 600;
 }
 
 .city {
-    font-size: 36px;
+    font-size: clamp(24px, 6vw, 36px);
     opacity: 0.9;
 }
 
-/* === DETAILS === */
+/* ===== DETAILS ===== */
 .details {
     display: flex;
     justify-content: space-between;
@@ -137,14 +146,135 @@ body {
     opacity: 0.7;
 }
 
-/* === ERROR === */
+/* ===== ERROR ===== */
 .error {
     margin-top: 15px;
     font-size: 14px;
     color: #ff9f9f;
     display: none;
 }
-.weather.show {
-    display: block;
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media (max-width: 480px) {
+
+    .card {
+        padding: 28px 20px;
+        border-radius: 20px;
+    }
+
+    .search {
+        gap: 8px;
+    }
+
+    .search input {
+        height: 48px;
+        font-size: 14px;
+    }
+
+    .search button {
+        width: 48px;
+        height: 48px;
+    }
+
+    .details {
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+        margin-top: 30px;
+    }
+
+    .col {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .col p {
+        font-size: 18px;
+    }
+}
+/* ===== LOCATION BUTTON ===== */
+.location-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 30px;
+  border: none;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.3s;
 }
 
+.location-btn:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+/* ===== LOADER ===== */
+.loader {
+  width: 42px;
+  height: 42px;
+  border: 4px solid rgba(255,255,255,0.3);
+  border-top: 4px solid #00feba;
+  border-radius: 50%;
+  margin: 30px auto;
+  animation: spin 1s linear infinite;
+  display: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+/* ===== LOCATION BUTTON ===== */
+.location-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 30px;
+  border: none;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.3s;
+}
+
+.location-btn:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+/* ===== LOADER ===== */
+.loader {
+  width: 42px;
+  height: 42px;
+  border: 4px solid rgba(255,255,255,0.3);
+  border-top: 4px solid #00feba;
+  border-radius: 50%;
+  margin: 30px auto;
+  animation: spin 1s linear infinite;
+  display: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+  .card {
+    padding: 25px 20px;
+    border-radius: 20px;
+  }
+
+  .temp {
+    font-size: 56px;
+  }
+
+  .city {
+    font-size: 28px;
+  }
+
+  .col p {
+    font-size: 18px;
+  }
+}
