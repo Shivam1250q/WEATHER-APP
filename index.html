@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WeatherX</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="card tilt">
+  <div class="search">
+    <input type="text" placeholder="Search city..." spellcheck="false" />
+    <button aria-label="search">
+      <img src="images/search.png" alt="search" />
+    </button>
+  </div>
+
+  <p class="error">City not found</p>
+
+  <div class="weather">
+    <img src="images/clear.png" class="weather-icon" alt="weather icon" />
+    <h1 class="temp">--°C</h1>
+    <h2 class="city">City</h2>
+
+    <div class="details">
+      <div class="col">
+        <img src="images/humidity.png" alt="humidity icon" />
+        <div>
+          <p class="humidity">--%</p>
+          <span>Humidity</span>
+        </div>
+      </div>
+
+      <div class="col">
+        <img src="images/wind.png" alt="wind icon" />
+        <div>
+          <p class="wind">-- km/h</p>
+          <span>Wind</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const apiKey = "6a866a5d2b821f82805dafc569911445";
+const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+const input = document.querySelector(".search input");
+const btn = document.querySelector(".search button");
+const weather = document.querySelector(".weather");
+const error = document.querySelector(".error");
+const icon = document.querySelector(".weather-icon");
+
+async function checkWeather(city) {
+  if (!city) return;
+
+  try {
+    const res = await fetch(apiUrl + city + `&appid=${apiKey}`);
+    if (!res.ok) throw new Error();
+
+    const data = await res.json();
+
+    document.querySelector(".city").textContent = data.name;
+    document.querySelector(".temp").textContent = Math.round(data.main.temp) + "°C";
+    document.querySelector(".humidity").textContent = data.main.humidity + "%";
+    document.querySelector(".wind").textContent = data.wind.speed + " km/h";
+
+    const condition = data.weather[0].main;
+    const icons = {
+      Clouds: "clouds",
+      Clear: "clear",
+      Rain: "rain",
+      Drizzle: "drizzle",
+      Mist: "mist"
+    };
+    icon.src = `images/${icons[condition] || "clear"}.png`;
+
+    weather.classList.add("show");
+    error.style.display = "none";
+
+  } catch {
+    error.style.display = "block";
+    weather.classList.remove("show");
+  }
+}
+
+btn.addEventListener("click", () => checkWeather(input.value));
+input.addEventListener("keypress", e => {
+  if (e.key === "Enter") checkWeather(input.value);
+});
+</script>
+
+</body>
+</html>
