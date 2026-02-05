@@ -1,94 +1,217 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>WeatherX</title>
-<link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WeatherX</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<div class="card tilt">
-  <div class="search">
-    <input type="text" placeholder="Search city..." spellcheck="false" />
-    <button aria-label="search">
-      <img src="images/search.png" alt="search" />
-    </button>
-  </div>
+  <div class="card">
+    <!-- Search -->
+    <div class="search">
+      <input type="text" placeholder="Search city..." spellcheck="false" />
+      <button class="search-btn" aria-label="search">
+        <img src="images/search.png" alt="search" />
+      </button>
+    </div>
 
-  <p class="error">City not found</p>
+    <!-- Use My Location -->
+    <button class="location-btn">📍 Use My Location</button>
 
-  <div class="weather">
-    <img src="images/clear.png" class="weather-icon" alt="weather icon" />
-    <h1 class="temp">--°C</h1>
-    <h2 class="city">City</h2>
+    <!-- Loader -->
+    <div class="loader"></div>
 
-    <div class="details">
-      <div class="col">
-        <img src="images/humidity.png" alt="humidity icon" />
-        <div>
-          <p class="humidity">--%</p>
-          <span>Humidity</span>
+    <!-- Error Message -->
+    <p class="error">Unable to fetch weather</p>
+
+    <!-- Weather Card -->
+    <div class="weather">
+      <img src="images/clear.png" class="weather-icon" alt="weather" />
+      <h1 class="temp">--°C</h1>
+      <h2 class="city">Detecting location...</h2>
+
+      <div class="details">
+        <div class="col">
+          <img src="images/humidity.png" alt="humidity" />
+          <div>
+            <p class="humidity">--%</p>
+            <span>Humidity</span>
+          </div>
         </div>
-      </div>
 
-      <div class="col">
-        <img src="images/wind.png" alt="wind icon" />
-        <div>
-          <p class="wind">-- km/h</p>
-          <span>Wind</span>
+        <div class="col">
+          <img src="images/wind.png" alt="wind" />
+          <div>
+            <p class="wind">-- km/h</p>
+            <span>Wind</span>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 
 <script>
-const apiKey = "6a866a5d2b821f82805dafc569911445";
-const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+/* ================= CONFIG ================= */
+const apiKey = "6a866a5d2b821f82805dafc569911445"; 
+const apiBase = "https://api.openweathermap.org/data/2.5/weather?units=metric";
 
+/* ================= ELEMENTS ================= */
 const input = document.querySelector(".search input");
-const btn = document.querySelector(".search button");
-const weather = document.querySelector(".weather");
-const error = document.querySelector(".error");
+const searchBtn = document.querySelector(".search-btn");
+const locationBtn = document.querySelector(".location-btn");
+const weatherBox = document.querySelector(".weather");
+const errorMsg = document.querySelector(".error");
+const loader = document.querySelector(".loader");
 const icon = document.querySelector(".weather-icon");
 
-async function checkWeather(city) {
-  if (!city) return;
+/* ================= HELPERS ================= */
+function showLoader() {
+  loader.style.display = "block";
+  weatherBox.classList.remove("show");
+  errorMsg.style.display = "none";
+}
 
+function hideLoader() {
+  loader.style.display = "none";
+}
+
+function showError(message = "Unable to fetch weather") {
+  hideLoader();
+  errorMsg.textContent = message;
+  errorMsg.style.display = "block";
+}
+
+/* ================= API ================= */
+async function fetchWeather(url) {
+  showLoader();
   try {
-    const res = await fetch(apiUrl + city + `&appid=${apiKey}`);
+    const res = await fetch(url);
     if (!res.ok) throw new Error();
-
     const data = await res.json();
-
-    document.querySelector(".city").textContent = data.name;
-    document.querySelector(".temp").textContent = Math.round(data.main.temp) + "°C";
-    document.querySelector(".humidity").textContent = data.main.humidity + "%";
-    document.querySelector(".wind").textContent = data.wind.speed + " km/h";
-
-    const condition = data.weather[0].main;
-    const icons = {
-      Clouds: "clouds",
-      Clear: "clear",
-      Rain: "rain",
-      Drizzle: "drizzle",
-      Mist: "mist"
-    };
-    icon.src = `images/${icons[condition] || "clear"}.png`;
-
-    weather.classList.add("show");
-    error.style.display = "none";
-
+    updateUI(data);
   } catch {
-    error.style.display = "block";
-    weather.classList.remove("show");
+    showError("Unable to fetch weather");
   }
 }
 
-btn.addEventListener("click", () => checkWeather(input.value));
+function getWeatherByCity(city) {
+  if (!city) return;
+  fetchWeather(`${apiBase}&q=${city}&appid=${apiKey}`);
+}
+
+function getWeatherByLocation(lat, lon) {
+  fetchWeather(`${apiBase}&lat=${lat}&lon=${lon}&appid=${apiKey}`);
+}
+
+/* ================= UI ================= */
+function updateUI(data) {
+  hideLoader();
+
+  document.querySelector(".city").textContent = data.name;
+  document.querySelector(".temp").textContent =
+    Math.round(data.main.temp) + "°C";
+  document.querySelector(".humidity").textContent =
+    data.main.humidity + "%";
+  document.querySelector(".wind").textContent =
+    data.wind.speed + " km/h";
+
+  const condition = data.weather[0].main.toLowerCase();
+  const iconMap = {
+    clouds: "clouds",
+    clear: "clear",
+    rain: "rain",
+    drizzle: "drizzle",
+    mist: "mist",
+    snow: "snow"
+  };
+
+  icon.src = `images/${iconMap[condition] || "clear"}.png`;
+
+  weatherBox.classList.add("show");
+  errorMsg.style.display = "none";
+}
+
+/* ================= EVENTS ================= */
+searchBtn.addEventListener("click", () => {
+  getWeatherByCity(input.value.trim());
+});
+
 input.addEventListener("keypress", e => {
-  if (e.key === "Enter") checkWeather(input.value);
+  if (e.key === "Enter") {
+    getWeatherByCity(input.value.trim());
+  }
+});
+
+/* ================= USE MY LOCATION BUTTON ================= */
+locationBtn.addEventListener("click", async () => {
+  if (!navigator.geolocation) {
+    showError("Geolocation not supported");
+    return;
+  }
+
+  showLoader();
+
+  try {
+    // Step 1: Check permission (modern browsers)
+    const permission = await navigator.permissions.query({ name: "geolocation" });
+    if (permission.state === "denied") {
+      hideLoader();
+      showError("Location permission denied");
+      return;
+    }
+  } catch {
+    // Permissions API not supported (Safari)
+  }
+
+  // Step 2: Request location
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const { latitude, longitude } = pos.coords;
+      getWeatherByLocation(latitude, longitude);
+    },
+    err => {
+      hideLoader();
+      switch (err.code) {
+        case err.PERMISSION_DENIED:
+          showError("Location permission denied");
+          break;
+        case err.POSITION_UNAVAILABLE:
+          showError("Location unavailable");
+          break;
+        case err.TIMEOUT:
+          showError("Location request timed out");
+          break;
+        default:
+          showError("Unable to get location");
+      }
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0
+    }
+  );
+});
+
+/* ================= AUTO LOCATION ON PAGE LOAD ================= */
+window.addEventListener("load", () => {
+  if (!navigator.geolocation) return;
+
+  showLoader();
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const { latitude, longitude } = pos.coords;
+      getWeatherByLocation(latitude, longitude);
+    },
+    () => {
+      hideLoader();
+      document.querySelector(".city").textContent = "Search your city";
+    },
+    { timeout: 8000 }
+  );
 });
 </script>
 
